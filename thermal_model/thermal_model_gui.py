@@ -21,10 +21,16 @@ from plotting import *
 import thermal_conductivity as tc
 
 
-from analytics.googleanalytics import record_visit
-
-# from analytics.analytics import start_tracking, stop_tracking, reset_counts, counts
-# start_tracking()
+def arrow_safe(df):
+    """Cast object columns to strings so mixed-type cells (numbers, lists, arrays, None) serialize to Arrow."""
+    df = df.copy()
+    for col in df.columns:
+        if df[col].dtype == object:
+            df[col] = df[col].apply(
+                lambda x: "" if x is None else
+                (np.array2string(x, precision=3) if isinstance(x, np.ndarray) else str(x))
+            )
+    return df
 
 # Define Paths
 
@@ -96,11 +102,6 @@ else:
 with open(f"{file_path}{os.sep}static{os.sep}styles.css") as f:
     st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
 
-# Guard: only count once per browser session
-if "visit_recorded" not in st.session_state:
-    record_visit()
-    st.session_state["visit_recorded"] = True
-
 
 
 # Streamlit app
@@ -116,11 +117,7 @@ with tabs[0]:
     # Sidebar for input fields and buttons
     st.sidebar.header("Add Components and Stages")
 
-
-   
-    
-    # Select the type of component you want to add
-    
+    # Select the type of component you want to add    
     def get_material_fit_names(mat_name):
         """Gets the names of fits available for a given material.
 
@@ -461,6 +458,7 @@ with tabs[0]:
                                         ["Low Temp", f"{stage.low_temp:.2f}"], 
                                         ["Power", f"{stage.power:.2e}"]], 
                                         columns=["Property", "Value"])
+                stage_df = arrow_safe(stage_df)
                 # st.markdown(stage_df.to_html(index=False), unsafe_allow_html=True)
                 st.dataframe(stage_df, width='stretch', hide_index=True, on_select="rerun")
 
@@ -518,6 +516,7 @@ with tabs[0]:
                                 if component.properties.get("Interpolate", False):
                                     df = df[df["Property"] != "Fit Choice"]
                                 df = df[df["Property"] != "Cold Stage"]
+                                df = arrow_safe(df)
                                 st.dataframe(df, width='stretch', hide_index=True)
                             st.markdown("</div>", unsafe_allow_html=True)
 
@@ -623,7 +622,9 @@ updated_temperature_data = [
 temp_data_df = pd.DataFrame.from_records(updated_temperature_data) #, columns=["Property", "Value"])
 cooling_data_df = pd.DataFrame.from_dict(updated_cooling_data, orient='index', columns=["Value", "Units"])
 with tabs[1]:
+    temp_data_df = arrow_safe(temp_data_df)
     st.dataframe(temp_data_df, width="stretch", hide_index=True)
+    cooling_data_df = arrow_safe(cooling_data_df)
     st.dataframe(cooling_data_df, width="stretch")
 with tabs[2]:
     st.header("Allocation")
@@ -679,6 +680,7 @@ with tabs[3]:
                         for key, value in selected_component.properties.items()
                     ]
                 )
+                component_df = arrow_safe(component_df)
                 st.dataframe(component_df, width="stretch", hide_index=True)
 
                 try:
@@ -773,6 +775,7 @@ with tabs[4]:
                     fit_properties["Reference"] = fit_object.reference
                 
                 fit_df = pd.DataFrame.from_dict(fit_properties, orient='index', columns=["Value"])
+                fit_df = arrow_safe(fit_df)
                 st.dataframe(fit_df, width="stretch", hide_index=False)
 
         else:
