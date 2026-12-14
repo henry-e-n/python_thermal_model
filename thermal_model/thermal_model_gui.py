@@ -742,9 +742,20 @@ with tabs[4]:
         fit_names = get_material_fit_names(selected_material)
         material_object = get_material(selected_material)
         left_col, mid_col, right_col = st.columns([0.1, 0.8, 0.1])
-        allfit_fig, allfit_ax = material_object.plot_all_fits()
-        allfit_ax.legend(bbox_to_anchor=(1.05, 0.5), loc='center left') # Place the legend outside the plot on the right, and left justified
-        mid_col.pyplot(allfit_fig, width="stretch")
+        if material_object.data_classes is not None and len(material_object.data_classes) != 0:
+            toggle_data_plot = st.checkbox(f"Toggle Data",  key=f"checkbox_dataplot")
+            if toggle_data_plot:
+                allfit_fig, allfit_ax = material_object.plot_all_fits(data=True)
+                allfit_ax.legend(bbox_to_anchor=(1.05, 0.5), loc='center left') # Place the legend outside the plot on the right, and left justified
+                mid_col.pyplot(allfit_fig, width="stretch")
+            else:
+                allfit_fig, allfit_ax = material_object.plot_all_fits()
+                allfit_ax.legend(bbox_to_anchor=(1.05, 0.5), loc='center left') # Place the legend outside the plot on the right, and left justified
+                mid_col.pyplot(allfit_fig, width="stretch")
+        else:
+            allfit_fig, allfit_ax = material_object.plot_all_fits()
+            allfit_ax.legend(bbox_to_anchor=(1.05, 0.5), loc='center left') # Place the legend outside the plot on the right, and left justified
+            mid_col.pyplot(allfit_fig, width="stretch")
         if fit_names:
             st.subheader(f"Available Fits for {selected_material}")
             for fit_name in fit_names:

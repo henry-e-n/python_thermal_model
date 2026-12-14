@@ -4,6 +4,16 @@ A Python package to aid in constructing thermal models of cryogenic systems. Thi
 
 In its current form, the package is not Debian based. This means that installing via regular pip may throw an error as it is not recommended to install a non-Debian package system-wide as it may interfere with other installs and the OS. This is remedied by installing in a conda environment or virtual environment.
 
+## Quick Start
+
+If you just want to explore the capabilities of the thermal modeling software, you can point your browswer to 
+
+https://thermalmodel.streamlit.app/
+
+where a (mostly) stable version of the GUI is hosted.
+
+## Installation
+
 To install in a conda environment you must first install pip within that conda environment.
 ```
 conda install pip
